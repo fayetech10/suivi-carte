@@ -5,10 +5,19 @@ import { VitePWA } from 'vite-plugin-pwa';
 // En développement, les appels /api partent vers la passerelle du backend.
 const passerelle = process.env.PASSERELLE_URL ?? 'http://localhost:8080';
 
-// Sur Vercel, /api n'existe pas : sans cette adresse, l'application s'afficherait mais
-// aucune connexion ne marcherait. Mieux vaut un déploiement refusé.
-if (process.env.VERCEL && !/^https:\/\/[^/]+\/?$/.test(process.env.VITE_API_URL ?? '')) {
-  throw new Error('VITE_API_URL est obligatoire sur Vercel : https://domaine-du-backend, sans /api.');
+// Vercel doit appeler la passerelle publique en HTTPS.
+if (process.env.VERCEL) {
+  let adresse: URL | undefined;
+  try {
+    adresse = new URL(process.env.VITE_API_URL ?? '');
+  } catch {
+    // Le message ci-dessous indique le format attendu.
+  }
+  if (!adresse || adresse.protocol !== 'https:' || adresse.username || adresse.password
+    || adresse.pathname !== '/' || adresse.search || adresse.hash
+    || /^(localhost|127\.|\[::1\])/i.test(adresse.hostname)) {
+    throw new Error('VITE_API_URL doit être une adresse HTTPS publique de la passerelle, sans /api.');
+  }
 }
 
 export default defineConfig({

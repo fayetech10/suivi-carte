@@ -20,6 +20,16 @@ export const jeton = {
   lire: () => localStorage.getItem(CLE_JETON),
   poser: (valeur: string) => localStorage.setItem(CLE_JETON, valeur),
   effacer: () => localStorage.removeItem(CLE_JETON),
+  estValidePourModeHorsLigne() {
+    try {
+      const charge = this.lire()?.split('.')[1];
+      if (!charge) return false;
+      const json = JSON.parse(atob(charge.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
+      return typeof json.exp === 'number' && Date.now() < json.exp * 1000;
+    } catch {
+      return false;
+    }
+  },
 };
 
 /** Émis quand le serveur refuse la session : l'application revient à la connexion. */
@@ -39,7 +49,7 @@ export function adresse(chemin: string, parametres?: Parametres) {
 async function envoyer(methode: string, chemin: string, corps?: unknown, parametres?: Parametres): Promise<Response> {
   const entetes: Record<string, string> = {};
   const jetonActuel = jeton.lire();
-  if (jetonActuel) entetes.Authorization = `Bearer ${jetonActuel}`;
+  if (jetonActuel && chemin !== '/auth/login') entetes.Authorization = `Bearer ${jetonActuel}`;
   const formulaire = corps instanceof FormData;
   if (corps !== undefined && !formulaire) entetes['Content-Type'] = 'application/json';
 

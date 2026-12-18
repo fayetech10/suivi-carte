@@ -49,7 +49,9 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
       ouvrir().catch((e) => {
         // Sans réseau, l'agent garde la main sur ses enrôlements avec le profil de la dernière ouverture.
         const profil = localStorage.getItem(CLE_PROFIL);
-        if (e instanceof ErreurApi && e.horsLigne && profil) setEtat({ etape: 'ouverte', demarrage: JSON.parse(profil) });
+        if (e instanceof ErreurApi && e.horsLigne && profil && jeton.estValidePourModeHorsLigne()) {
+          setEtat({ etape: 'ouverte', demarrage: JSON.parse(profil) });
+        }
         else fermer(e instanceof ErreurApi ? e.message : undefined);
       });
     return () => window.removeEventListener(SESSION_PERDUE, perdue);

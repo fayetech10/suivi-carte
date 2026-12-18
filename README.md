@@ -34,12 +34,19 @@ refus du serveur (NIN déjà connu…) reste dans « Mes enrôlements » pour ê
 
 ## Mise en ligne sur Vercel
 
-1. Importer ce dossier comme projet Vercel (Vite est reconnu, `vercel.json` règle le reste).
+1. Importer le dépôt dans Vercel. Choisir `frontend-cartes` comme répertoire racine si le dépôt contient aussi le backend. Pour un dépôt dédié à ce dossier, garder la racine `.`.
 2. Variable d'environnement `VITE_API_URL` = adresse **HTTPS** de la passerelle, sans `/api`
    (ex. `https://api.exemple.sn`). Elle est inscrite à la construction : la changer demande un
    nouveau déploiement.
-3. Côté backend, ajouter l'adresse du front à `CORS_ALLOWED_ORIGINS`, sur la passerelle **et**
-   sur tous les services, sans retirer les adresses existantes.
+3. Côté backend, ajouter l'origine HTTPS exacte du frontend à `CORS_ALLOWED_ORIGINS`, sur la passerelle **et**
+   sur les services concernés, sans retirer les adresses existantes. Appliquer la configuration au serveur.
+   Ajouter aussi chaque origine de prévisualisation qui doit accéder à cette API.
+4. Vérifier la connexion, le changement du mot de passe initial, la consultation des cartes et la synchronisation sur une prévisualisation.
+   `vercel.json` définit `npm ci`, `npm run build` et la sortie `dist`.
+
+Ne pas placer de secret dans une variable `VITE_` : sa valeur est intégrée au JavaScript public.
+Les enrôlements en attente contiennent des données personnelles et des photos dans IndexedDB.
+Définir les règles d'usage et de conservation sur les appareils avant d'activer le service en production.
 
 ## Mise en ligne avec Docker
 
