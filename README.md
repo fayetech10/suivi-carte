@@ -38,11 +38,16 @@ refus du serveur (NIN déjà connu…) reste dans « Mes enrôlements » pour ê
 2. Variable d'environnement `VITE_API_URL` = adresse **HTTPS** de la passerelle, sans `/api`
    (ex. `https://api.exemple.sn`). Elle est inscrite à la construction : la changer demande un
    nouveau déploiement.
+   La passerelle du VPS vérifiée est `https://sencsu-api.duckdns.org`.
 3. Côté backend, ajouter l'origine HTTPS exacte du frontend à `CORS_ALLOWED_ORIGINS`, sur la passerelle **et**
    sur les services concernés, sans retirer les adresses existantes. Appliquer la configuration au serveur.
    Ajouter aussi chaque origine de prévisualisation qui doit accéder à cette API.
 4. Vérifier la connexion, le changement du mot de passe initial, la consultation des cartes et la synchronisation sur une prévisualisation.
    `vercel.json` définit `npm ci`, `npm run build` et la sortie `dist`.
+
+Le service `cartes` doit être déployé sur le VPS avec les routes correspondantes avant
+la mise en service du frontend. Lors de la vérification, il n'était pas présent parmi les
+conteneurs actifs. L'origine Vercel du frontend doit aussi être autorisée par la passerelle.
 
 Ne pas placer de secret dans une variable `VITE_` : sa valeur est intégrée au JavaScript public.
 Les enrôlements en attente contiennent des données personnelles et des photos dans IndexedDB.
